@@ -64,7 +64,7 @@ Provides:
 - `POST /api/transcribe`: word-level transcript of a finished take (16 kHz WAV in)
 
 Session history and skills are stored in the browser (IndexedDB).
-Set `WHISPER_CLI` and `WHISPER_MODEL` in `server/.env` to your whisper.cpp build and model.
+Whisper paths are configured in `server/.env` (see step 2 below).
 
 ## 🚀 Getting Started
 
@@ -94,12 +94,17 @@ cd ../server
 npm install
 ```
 
-**2. Run the backend**
+**2. Configure and run the backend**
+
+Copy the example config and set `WHISPER_CLI` and `WHISPER_MODEL` to the absolute paths of your `whisper-cli` binary and ggml model:
 
 ```bash
 cd server
+cp .env.example .env
 npm run dev
 ```
+
+`server/.env` is gitignored, so do this on every machine. On startup the server logs a `[config]` error if either path is unset or missing.
 
 Server runs on: http://localhost:3001
 
@@ -122,6 +127,16 @@ When prompted by the browser:
 - Allow microphone access
 - Use headphones so the click/beat doesn't leak into the mic
 - Run **Calibrate Timing** once per audio setup (clap on 8 clicks); Bluetooth adds large, variable latency
+
+## 🛠️ Troubleshooting
+
+**Mic works and takes are scored, but no words are transcribed**
+
+Transcription failures are not shown in the UI: the take is scored on rhythm alone and the browser console logs a `[transcribe]` warning. Usually `server/.env` points at a whisper.cpp build or model that isn't there (common after moving to a new machine).
+
+1. Check the server log for a `[config]` error at startup.
+2. Fix `WHISPER_CLI` / `WHISPER_MODEL` in `server/.env`. You can confirm a path works by running `whisper-cli -m <model> -f <whisper.cpp>/samples/jfk.wav`.
+3. Restart the server (Ctrl+C, then `npm run dev`). `.env` is only read at startup, and `ts-node-dev` does not watch it.
 
 ## 🎯 Current Features
 

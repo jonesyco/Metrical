@@ -6,7 +6,20 @@ import { attachAsrWebSocket } from "./asr/AsrWsServer";
 import { transcribeWavWithWords } from "./asr/WhisperWords";
 
 import multer from "multer";
+import { existsSync } from "node:fs";
 
+/** Warns at startup if whisper isn't usable; otherwise takes silently lose their transcript. */
+function checkWhisperConfig() {
+    for (const name of ["WHISPER_CLI", "WHISPER_MODEL"] as const) {
+        const value = process.env[name];
+        if (!value) {
+            console.error(`[config] ${name} is not set in server/.env; transcription is disabled. See server/.env.example.`);
+        } else if (!existsSync(value)) {
+            console.error(`[config] ${name} points to a missing file: ${value}; transcription will fail. Fix server/.env and restart.`);
+        }
+    }
+}
+checkWhisperConfig();
 
 const app = express();
 app.use(cors());
